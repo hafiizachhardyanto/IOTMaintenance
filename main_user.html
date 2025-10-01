@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfigurasi WiFi - IoT Kelompok 3</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1e90ff, #00ced1); /* gradasi biru laut */
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+      width: 320px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-save {
+      background: #00bfff;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn-save:hover {
+      background: #1e90ff;
+    }
+
+    .btn-logout {
+      background: #ff4d4d;
+      color: white;
+    }
+    .btn-logout:hover {
+      background: #cc0000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Konfigurasi WiFi</h2>
+    <form action="/save" method="POST">
+      <label for="ssid">SSID WiFi</label>
+      <input type="text" id="ssid" name="ssid" placeholder="Nama WiFi" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Password WiFi" required>
+
+      <button type="submit" class="btn-save">Simpan & Konek</button>
+    </form>
+
+    <!-- Tombol Logout -->
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    function logout() {
+      // arahkan ke halaman login
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - IoT Kelompok 3</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1e90ff, #00ced1);
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 320px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #00bfff;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+      width: 100%;
+    }
+
+    button:hover {
+      background: #1e90ff;
+    }
+
+    #error {
+      margin-top: 10px;
+      color: #ff6961;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Login IoT</h2>
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Masukkan Username" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Masukkan Password" required>
+
+    <button onclick="login()">Login</button>
+    <div id="error"></div>
+  </div>
+
+  <!-- Firebase & Firestore -->
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // === Konfigurasi Firebase ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyBFWkr3VCgxUeoo8mwyFh_i93vC-rZXZpo",
+    authDomain: "iot-maintenance-4f1bf.firebaseapp.com",
+    projectId: "iot-maintenance-4f1bf",
+    storageBucket: "iot-maintenance-4f1bf.appspot.com",
+    messagingSenderId: "470208916295",
+    appId: "1:470208916295:web:8a2c3ba750b27e688aba62"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const errorDiv = document.getElementById("error");
+
+    if (!username || !password) {
+      errorDiv.textContent = "Username dan password harus diisi!";
+      return;
+    }
+
+    try {
+      let found = false;
+
+      // Debug input
+      console.log("Username Input:", username);
+      console.log("Password Input:", password);
+
+      // === Cek di koleksi Admin ===
+      const adminSnap = await getDocs(collection(db, "ID_Perusahaan/perusahaan001/Admin"));
+      adminSnap.forEach((doc) => {
+        const data = doc.data();
+        console.log("Admin Data:", data);
+
+        if (data.Username === username && data.Password === password) {
+          found = true;
+          window.location.href = "main_admin.html"; // Jika login admin sukses
+        }
+      });
+
+      // === Cek di koleksi User ===
+      if (!found) {
+        const userSnap = await getDocs(collection(db, "ID_Perusahaan/perusahaan001/User"));
+        userSnap.forEach((doc) => {
+          const data = doc.data();
+          console.log("User Data:", data);
+
+          if (data.Username === username && data.Password === password) {
+            found = true;
+            window.location.href = "main_user.html"; // Jika login user sukses
+          }
+        });
+      }
+
+      if (!found) {
+        errorDiv.textContent = "Username atau password salah!";
+      }
+    } catch (e) {
+      errorDiv.textContent = "Error koneksi: " + e.message;
+      console.error("Login error:", e);
+    }
+  }
+
+  window.login = login;
+</script>

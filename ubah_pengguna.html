@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ubah Pengguna</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e90ff, #00ced1);
+      margin: 0;
+      padding: 20px;
+      color: #fff;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(0,0,0,0.4);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    th {
+      background: rgba(0,0,0,0.6);
+    }
+    tr:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 2px;
+      color: #fff;
+    }
+    .btn-edit {
+      background: #32cd32;
+    }
+    .btn-edit:hover {
+      background: #228b22;
+    }
+    .btn-delete {
+      background: #ff4d4d;
+    }
+    .btn-delete:hover {
+      background: #cc0000;
+    }
+    .btn-back {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background: #ffa500;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .btn-back:hover {
+      background: #cc8400;
+    }
+  </style>
+</head>
+<body>
+  <h2>Daftar Pengguna</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Username</th>
+        <th>Password</th>
+        <th>Alamat</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="userList">
+      <tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Tombol kembali -->
+  <button class="btn-back" onclick="kembali()">⬅ Kembali</button>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { 
+      getFirestore, collection, getDocs, query, orderBy, doc, deleteDoc 
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+    // Konfigurasi Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFWkr3VCgxUeoo8mwyFh_i93vC-rZXZpo",
+      authDomain: "iot-maintenance-4f1bf.firebaseapp.com",
+      projectId: "iot-maintenance-4f1bf",
+      storageBucket: "iot-maintenance-4f1bf.firebasestorage.app",
+      messagingSenderId: "470208916295",
+      appId: "1:470208916295:web:8a2c3ba750b27e688aba62"
+    };
+
+    // Init
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadUsers() {
+      const usersRef = collection(db, "ID_Perusahaan", "perusahaan001", "User");
+      const q = query(usersRef, orderBy("Nama"));
+      const querySnapshot = await getDocs(q);
+
+      let container = document.getElementById("userList");
+      container.innerHTML = "";
+
+      if (querySnapshot.empty) {
+        container.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada pengguna</td></tr>`;
+        return;
+      }
+
+      querySnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const row = `
+          <tr>
+            <td>${data.Nama || "-"}</td>
+            <td>${data.Username || "-"}</td>
+            <td>${data.Password || "-"}</td>
+            <td>${data.Alamat || "-"}</td>
+            <td>
+              <button class="btn-edit" onclick="editUser('${docSnap.id}')">Edit</button>
+              <button class="btn-delete" onclick="hapusUser('${docSnap.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+        container.innerHTML += row;
+      });
+    }
+
+    // Hapus user
+    window.hapusUser = async function(id) {
+      if (confirm("Yakin ingin menghapus pengguna ini?")) {
+        await deleteDoc(doc(db, "ID_Perusahaan", "perusahaan001", "User", id));
+        alert("Pengguna berhasil dihapus");
+        loadUsers();
+      }
+    };
+
+    // Edit user
+    window.editUser = function(id) {
+      window.location.href = "edit_pengguna.html?id=" + id;
+    };
+
+    // Tombol kembali
+    window.kembali = function() {
+      window.location.href = "main_admin.html";
+    };
+
+    // Muat data saat halaman dibuka
+    window.onload = loadUsers;
+  </script>
+</body>
+</html>

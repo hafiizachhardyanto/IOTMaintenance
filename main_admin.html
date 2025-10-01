@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Kelompok 3</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1e90ff, #00ced1);
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+      width: 320px;
+      text-align: center;
+      position: relative;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 8px;
+    }
+
+    .btn-logout { background: #ff4d4d; color: white; }
+    .btn-logout:hover { background: #cc0000; }
+
+    .btn-add { background: #32cd32; color: white; }
+    .btn-add:hover { background: #228b22; }
+
+    .btn-edit { background: #ffa500; color: white; }
+    .btn-edit:hover { background: #ff8c00; }
+
+    .btn-sensor { background: #007bff; color: white; }
+    .btn-sensor:hover { background: #0056b3; }
+
+    /* Tombol Wifi ESP32 di pojok kanan atas */
+    .btn-wifi {
+      background: #1e90ff;
+      color: white;
+      width: auto;
+      padding: 8px 14px;
+      font-size: 14px;
+      position: absolute;
+      top: 15px;
+      right: 15px;
+    }
+    .btn-wifi:hover { background: #104e8b; }
+
+    /* Popup Wifi */
+    .wifi-popup {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 15px;
+      width: 240px;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      padding: 10px;
+      z-index: 10;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .wifi-popup h3 {
+      margin-top: 0;
+      font-size: 16px;
+      border-bottom: 1px solid #444;
+      padding-bottom: 5px;
+      text-align: center;
+    }
+
+    .wifi-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .wifi-list li {
+      padding: 6px;
+      background: rgba(255,255,255,0.1);
+      margin-bottom: 6px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .wifi-list li:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .signal-bar {
+      height: 10px;
+      background: limegreen;
+      border-radius: 3px;
+      margin-left: 8px;
+    }
+
+    /* Animasi muncul popup */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Konfigurasi Sistem</h2>
+
+    <!-- Tombol Wifi ESP32 -->
+    <button class="btn-wifi" onclick="toggleWifiPopup()">Wifi ESP32</button>
+
+    <!-- Popup Wifi -->
+    <div class="wifi-popup" id="wifiPopup">
+      <h3>Daftar Sinyal WiFi</h3>
+      <ul class="wifi-list" id="wifiList">
+        <li>Memuat data...</li>
+      </ul>
+    </div>
+
+    <!-- Tombol Tambah Pengguna -->
+    <button class="btn-add" onclick="tambahPengguna()">Tambah Pengguna</button>
+
+    <!-- Tombol Ubah Pengguna -->
+    <button class="btn-edit" onclick="ubahPengguna()">Ubah Pengguna</button>
+
+    <!-- Tombol Sensor -->
+    <button class="btn-sensor" onclick="lihatSensor()">Lihat Sensor</button>
+
+    <!-- Tombol Logout -->
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const ESP32_URL = "http://192.168.4.1/scan"; // Endpoint dari ESP32
+
+    // Tampilkan / sembunyikan popup
+    function toggleWifiPopup() {
+      const popup = document.getElementById('wifiPopup');
+      if (popup.style.display === 'block') {
+        popup.style.display = 'none';
+      } else {
+        popup.style.display = 'block';
+        loadWifiList();
+      }
+    }
+
+    // Ambil daftar sinyal wifi dari ESP32
+    async function loadWifiList() {
+      const wifiList = document.getElementById('wifiList');
+      wifiList.innerHTML = "<li>Memindai sinyal...</li>";
+
+      try {
+        const response = await fetch(ESP32_URL);
+        const data = await response.json();
+
+        wifiList.innerHTML = "";
+
+        if (data.length === 0) {
+          wifiList.innerHTML = "<li>Tidak ada jaringan</li>";
+          return;
+        }
+
+        data.forEach(wifi => {
+          const strength = Math.min(Math.max((wifi.strength + 100), 0), 100); 
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span>${wifi.ssid}</span>
+            <div class="signal-bar" style="width:${strength}%;"></div>
+          `;
+          li.onclick = () => connectToWifi(wifi.ssid);
+          wifiList.appendChild(li);
+        });
+      } catch (error) {
+        wifiList.innerHTML = "<li>Gagal memuat data</li>";
+      }
+    }
+
+    // Fungsi simulasi untuk koneksi
+    function connectToWifi(ssid) {
+      alert("Menghubungkan ke jaringan: " + ssid);
+    }
+
+    function logout() { window.location.href = "login.html"; }
+    function tambahPengguna() { window.location.href = "tambah_pengguna.html"; }
+    function ubahPengguna() { window.location.href = "ubah_pengguna.html"; }
+    function lihatSensor() { window.location.href = "sensor.html"; }
+  </script>
+</body>
+</html>

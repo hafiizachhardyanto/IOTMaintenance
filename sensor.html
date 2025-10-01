@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Sensor IoT</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e90ff, #00ced1);
+      color: #fff;
+      padding: 20px;
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      text-align: center;
+    }
+
+    .data-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .label {
+      font-size: 14px;
+    }
+
+    .value {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+
+    /* Tombol kembali */
+    .btn-back {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #ffa500;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-back:hover {
+      background: #ff8c00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Monitoring Data Sensor</h1>
+
+    <!-- PZEM Phase R -->
+    <div class="card">
+      <h3>Phase R</h3>
+      <div class="data-grid">
+        <div class="data-item"><div class="label">Tegangan (V)</div><div class="value" id="vR">--</div></div>
+        <div class="data-item"><div class="label">Daya (W)</div><div class="value" id="pR">--</div></div>
+        <div class="data-item"><div class="label">Frekuensi (Hz)</div><div class="value" id="fR">--</div></div>
+        <div class="data-item"><div class="label">PF</div><div class="value" id="pfR">--</div></div>
+        <div class="data-item"><div class="label">KWh</div><div class="value" id="kwhR">--</div></div>
+      </div>
+    </div>
+
+    <!-- PZEM Phase S -->
+    <div class="card">
+      <h3>Phase S</h3>
+      <div class="data-grid">
+        <div class="data-item"><div class="label">Tegangan (V)</div><div class="value" id="vS">--</div></div>
+        <div class="data-item"><div class="label">Daya (W)</div><div class="value" id="pS">--</div></div>
+        <div class="data-item"><div class="label">Frekuensi (Hz)</div><div class="value" id="fS">--</div></div>
+        <div class="data-item"><div class="label">PF</div><div class="value" id="pfS">--</div></div>
+        <div class="data-item"><div class="label">KWh</div><div class="value" id="kwhS">--</div></div>
+      </div>
+    </div>
+
+    <!-- PZEM Phase T -->
+    <div class="card">
+      <h3>Phase T</h3>
+      <div class="data-grid">
+        <div class="data-item"><div class="label">Tegangan (V)</div><div class="value" id="vT">--</div></div>
+        <div class="data-item"><div class="label">Daya (W)</div><div class="value" id="pT">--</div></div>
+        <div class="data-item"><div class="label">Frekuensi (Hz)</div><div class="value" id="fT">--</div></div>
+        <div class="data-item"><div class="label">PF</div><div class="value" id="pfT">--</div></div>
+        <div class="data-item"><div class="label">KWh</div><div class="value" id="kwhT">--</div></div>
+      </div>
+    </div>
+
+    <!-- Total Energy & Biaya -->
+    <div class="card">
+      <h3>Total Energy Usage</h3>
+      <div class="data-grid">
+        <div class="data-item"><div class="label">Total KWh</div><div class="value" id="totalKwh">--</div></div>
+        <div class="data-item"><div class="label">Total Biaya (Rp)</div><div class="value" id="totalBiaya">--</div></div>
+      </div>
+    </div>
+
+    <!-- DS18B20 -->
+    <div class="card">
+      <h3>DS18B20 - Suhu</h3>
+      <div class="data-grid">
+        <div class="data-item"><div class="label">Suhu (°C)</div><div class="value" id="suhu">--</div></div>
+      </div>
+    </div>
+
+    <!-- MPU6050 -->
+    <div class="card">
+      <h3>MPU6050 - Akselerasi</h3>
+      <div class="data-grid">
+        <div class="data-item"><div class="label">X</div><div class="value" id="ax">--</div></div>
+        <div class="data-item"><div class="label">Y</div><div class="value" id="ay">--</div></div>
+        <div class="data-item"><div class="label">Z</div><div class="value" id="az">--</div></div>
+      </div>
+    </div>
+
+    <!-- Tombol Kembali -->
+    <button class="btn-back" onclick="goBack()">Kembali</button>
+  </div>
+
+  <script type="module">
+    // === Firebase Import ===
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    // === Konfigurasi Firebase ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFWkr3VCgxUeoo8mwyFh_i93vC-rZXZpo",
+      authDomain: "iot-maintenance-4f1bf.firebaseapp.com",
+      databaseURL: "https://iot-maintenance-4f1bf-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "iot-maintenance-4f1bf",
+      storageBucket: "iot-maintenance-4f1bf.firebasestorage.app",
+      messagingSenderId: "470208916295",
+      appId: "1:470208916295:web:8a2c3ba750b27e688aba62"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // === Baca data realtime dari Firebase ===
+    const sensorRef = ref(db, 'sensorData');
+
+    onValue(sensorRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        // Phase R
+        document.getElementById('vR').innerText = data.phaseR_voltage?.toFixed(2) || "--";
+        document.getElementById('pR').innerText = data.phaseR_power?.toFixed(2) || "--";
+        document.getElementById('fR').innerText = data.phaseR_freq?.toFixed(2) || "--";
+        document.getElementById('pfR').innerText = data.phaseR_pf?.toFixed(2) || "--";
+        document.getElementById('kwhR').innerText = data.phaseR_kwh?.toFixed(2) || "--";
+
+        // Phase S
+        document.getElementById('vS').innerText = data.phaseS_voltage?.toFixed(2) || "--";
+        document.getElementById('pS').innerText = data.phaseS_power?.toFixed(2) || "--";
+        document.getElementById('fS').innerText = data.phaseS_freq?.toFixed(2) || "--";
+        document.getElementById('pfS').innerText = data.phaseS_pf?.toFixed(2) || "--";
+        document.getElementById('kwhS').innerText = data.phaseS_kwh?.toFixed(2) || "--";
+
+        // Phase T
+        document.getElementById('vT').innerText = data.phaseT_voltage?.toFixed(2) || "--";
+        document.getElementById('pT').innerText = data.phaseT_power?.toFixed(2) || "--";
+        document.getElementById('fT').innerText = data.phaseT_freq?.toFixed(2) || "--";
+        document.getElementById('pfT').innerText = data.phaseT_pf?.toFixed(2) || "--";
+        document.getElementById('kwhT').innerText = data.phaseT_kwh?.toFixed(2) || "--";
+
+        // Total Energy & Biaya
+        document.getElementById('totalKwh').innerText = data.total_kwh?.toFixed(2) || "--";
+        document.getElementById('totalBiaya').innerText = data.total_cost?.toFixed(2) || "--";
+
+        // DS18B20
+        document.getElementById('suhu').innerText = data.temperature?.toFixed(2) || "--";
+
+        // MPU6050
+        document.getElementById('ax').innerText = data.accel_x?.toFixed(2) || "--";
+        document.getElementById('ay').innerText = data.accel_y?.toFixed(2) || "--";
+        document.getElementById('az').innerText = data.accel_z?.toFixed(2) || "--";
+      }
+    });
+
+    // === Fungsi Tombol Kembali ===
+    function goBack() {
+    console.log("Navigasi ke main_admin.html..."); // Debug
+    window.location.href = "main_admin.html";
+    }
+  </script>
+</body>
+</html>

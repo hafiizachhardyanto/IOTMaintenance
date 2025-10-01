@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Pengguna - IoT Kelompok 3</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1e90ff, #00ced1);
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+      width: 350px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-save {
+      background: #32cd32;
+      color: white;
+    }
+    .btn-save:hover {
+      background: #228b22;
+    }
+
+    .btn-back {
+      margin-top: 10px;
+      background: #ff4d4d;
+      color: white;
+    }
+    .btn-back:hover {
+      background: #cc0000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Tambah Pengguna</h2>
+    <form id="userForm">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" required>
+
+      <label for="alamat">Alamat</label>
+      <input type="text" id="alamat" required>
+
+      <label for="id">ID (contoh: user001)</label>
+      <input type="text" id="id" required>
+
+      <label for="username">Username</label>
+      <input type="text" id="username" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required>
+
+      <button type="submit" class="btn-save">Simpan</button>
+    </form>
+    <button class="btn-back" onclick="window.location.href='main_admin.html'">Kembali</button>
+  </div>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    // Konfigurasi Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFWkr3VCgxUeoo8mwyFh_i93vC-rZXZpo",
+      authDomain: "iot-maintenance-4f1bf.firebaseapp.com",
+      projectId: "iot-maintenance-4f1bf",
+      storageBucket: "iot-maintenance-4f1bf.firebasestorage.app",
+      messagingSenderId: "470208916295",
+      appId: "1:470208916295:web:8a2c3ba750b27e688aba62"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Simpan pengguna
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value;
+      const alamat = document.getElementById("alamat").value;
+      const id = document.getElementById("id").value; // dipakai sebagai doc ID
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        await setDoc(doc(db, "ID_Perusahaan", "perusahaan001", "User", id), {
+          Nama: nama,
+          Alamat: alamat,
+          ID: id,
+          Username: username,
+          Password: password
+        });
+        alert("Pengguna berhasil disimpan di ID: " + id);
+        window.location.href = "tambah_pengguna.html";
+      } catch (error) {
+        alert("Gagal menyimpan: " + error);
+      }
+    });
+  </script>
+</body>
+</html>
